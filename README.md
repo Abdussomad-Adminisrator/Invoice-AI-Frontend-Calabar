@@ -1,50 +1,79 @@
-# Invoice AI frontend
+# Invoice AI
 
-React + Vite frontend for the Invoice AI API. The cloud AI assistant and supplier-bill extraction use **Firebase AI Logic with the Gemini Developer API** from the web app.
+Invoice AI is an invoicing and bookkeeping workspace for freelancers and small businesses. This repository contains the React/Vite web app and a backend source snapshot in [`backend-source/`](backend-source/). The API is built with ASP.NET Core, EF Core, and PostgreSQL. Both standalone source repositories use the Apache 2.0 license.
 
-## Complete source code
+## Features
 
-This repository includes the ASP.NET Core API source in [`backend-source/`](backend-source/) so judges can inspect and run the complete application from one public repository. The standalone canonical backend repository is [InvoiceAIBackend](https://github.com/Abdussomad-Admin/InvoiceAIBackend); the canonical frontend repository is [Invoice-AI-Frontend](https://github.com/Abdussomad-Admin/Invoice-AI-Frontend). The project is licensed under Apache 2.0.
+### Accounts, workspaces, and teams
+- Register and sign in with email verification, password reset, and password changes.
+- Manage personal and business profile details, workspaces, invitations, and team membership.
+- Role-based access for Owners, Admins, Accountants, and Staff. Workspace data is tenant-scoped and permissions are enforced by the API.
+
+### Invoices and customer balances
+- Create, edit, issue, email, preview, and download sales invoices and PDFs.
+- Manage customer records, view customer summaries and statements, and export/import customers and invoices using CSV or Excel.
+- Record partial and full payments, review payment history, reverse payments, and issue credit notes.
+- Track outstanding and overdue invoices. Email reminders are queued around due dates and stop after the balance is paid.
+- Set up recurring invoice schedules; each scheduled invoice is created as a draft for review.
+
+### Supplier bills and expenses
+- Maintain suppliers and supplier bills, including bill payments and reversals.
+- Upload PDF, JPEG, or PNG supplier invoices/receipts for AI-assisted extraction, review extracted details, and approve them as draft bills.
+- Duplicate checks, supplier matching, validation, and human approval help prevent unreviewed AI extraction from becoming a finalized bill.
+
+### Payments, bank records, and reconciliation
+- Configure Paystack payment accounts, accept invoice payments, and manage plan checkout and billing history.
+- Import CSV/Excel bank statements and compare lines to recorded payments or open invoices.
+- Reconciliation suggestions do not create or record payments by themselves; the user reviews and applies matches.
+
+### Reports and financial tools
+- Dashboard, financial summaries, income/expense reports, year comparisons, receivables/payables aging, and financial-record exports.
+- A 30-day cash-flow forecast based on recorded invoices and supplier bills. It is an estimate of expected cash movement, not a bank balance or guaranteed forecast.
+- Financial health, credit-readiness organization, and plain-language financial safety guidance.
+
+### Invoice AI assistant
+- Firebase AI Logic with Gemini Developer API answers general business and bookkeeping questions, can analyze supported attachments, and can generate images.
+- For general questions, hybrid inference prefers cloud Gemini and can fall back to a prepared on-device model in supported desktop Chrome. Initial on-device setup requires internet and model download. Workspace-record questions use authenticated, permission-checked, read-only financial tools through the API and require a connection.
+- Supplier-document extraction is user-initiated and requires review before a draft bill is created. The assistant does not get direct database access or permission to change financial records.
+
+### Calabar hackathon additions
+- **WhatsApp payment reminders:** for an unpaid issued invoice, the app opens WhatsApp with the customer's saved phone number and a prefilled reminder including the invoice, balance, and due date when available. The business owner reviews and sends it. There is no background or automatic WhatsApp sending. Nigeria is the default calling code for local numbers; other contacts need a supported saved country code and a WhatsApp account.
+- **Transfer receipt screening:** from an invoice with a balance, choose a JPG, PNG, WebP, or PDF transfer receipt (up to 5 MB). Firebase AI Logic extracts visible payer, payee, amount, currency, date, reference, and status, then flags obvious amount/currency/payer/status mismatches for human review. It does not certify a receipt as real, check the bank, save a payment, or mark an invoice paid. Receipts can be altered or reversed; verify the actual deposit through the bank or payment provider before recording payment.
+
+**Features built during the Calabar hackathon sprint:** customer-reviewed WhatsApp reminder links and invoice-linked transfer-receipt screening. The rest of the features above are existing Invoice AI functionality and are not claimed as new sprint work.
+
+## Technology
+
+- Frontend: React, Vite, Firebase JavaScript SDK, Firebase AI Logic, Firebase App Check.
+- Backend: ASP.NET Core (.NET 10), EF Core 10, PostgreSQL.
+- Payments: Paystack.
+- Hosting: frontend on Vercel; API and PostgreSQL on Render (deployment configuration may vary).
 
 ## Run locally
+
+### Frontend
 
 ```powershell
 npm install
 npm run dev
 ```
 
-The frontend uses the hosted API in both development and production:
+The frontend calls the hosted API by default. Copy `.env.example` to `.env.local` and set `VITE_SERVER_API_BASE_URL` if using a different API. Configure the Firebase web app values from `.env.example` as `VITE_FIREBASE_*` variables. The deployed Firebase project must have AI Logic enabled with Gemini Developer API and the production web app registered in App Check.
 
-`https://invoiceaibackend-yk9n.onrender.com`
+### Backend
 
-During local development, Vite proxies `/api` calls to the hosted backend. Production builds call the hosted API directly. Set `VITE_SERVER_API_BASE_URL` only if you need to change that API address. The hosted API's `Cors__AllowedOrigins__0` setting must include the deployed frontend origin for production browser requests; this CORS setting is managed on the backend host.
+See [`backend-source/README.md`](backend-source/README.md) for .NET setup, database migrations, configuration, API endpoints, deployment, security notes, and limitations. Never commit real API keys, database passwords, or signing secrets.
 
-## Firebase AI Logic
+## Calabar demo path
 
-The main **Ask Invoice AI** flow uses Firebase AI Logic's Hybrid Inference SDK with `InferenceMode.PREFER_IN_CLOUD` for general bookkeeping and business-help questions. It prefers cloud Gemini while online and can use Chrome's prepared on-device model when cloud inference is unavailable. Each reply labels where inference ran. Questions that ask about a user's saved invoices, payments, customers, supplier bills, or business figures use the cloud Gemini assistant and its read-only financial tools instead. Each tool call goes through the Invoice AI API, which rechecks the signed-in user's JWT, workspace membership, permission, and rate limit before returning tenant-scoped records. Financial tool results are sent to Gemini so it can explain them; the model does not get direct database access or write permissions.
+1. Sign in and open an unpaid issued invoice with a customer phone number. Choose **Open WhatsApp reminder**, review the prefilled message in WhatsApp, and decide whether to send it.
+2. On the same invoice, choose an image or PDF transfer receipt and select **Review receipt**. Check the extracted fields and mismatch notes, then verify the actual deposit in the bank or payment-provider record before recording anything.
+3. Demonstrate the existing bank statement import/reconciliation flow to show how verified recorded payments can be matched to bank activity.
 
-The assistant uses one **Send** action and selects the route automatically: general questions prefer cloud Gemini and can fall back to the on-device model when needed, while workspace-record questions use the permission-checked cloud assistant. Replies label the route used. General questions can run offline after Chrome has prepared its model; record questions need the online workspace service. Uploaded files and image generation use cloud features because the local model cannot process the app's files, images, or financial tools.
+## Privacy and accuracy
 
-Supplier-bill reading also runs in the browser through Firebase AI Logic. The uploaded document is sent only after the user starts extraction. Invoice AI's API checks the user's permission and plan allowance before the Firebase request, then validates the extracted values, checks suppliers and duplicates, and saves a review record. A person must still review the result; AI never finalizes a bill.
+The receipt file is selected and sent for one Firebase AI Logic extraction request; this UI does not upload it to the Invoice AI API or store it as a payment. AI can misread a receipt. A screenshot, SMS, or transfer alert alone never proves that funds arrived. Financial assistant tools are read-only, tenant-scoped, permission-checked, and rate-limited by the API. Review Firebase's current [pricing and data-use terms](https://firebase.google.com/docs/ai-logic/pricing?api=dev) before processing real customer financial documents.
 
-Firebase is configured once for the hosted Invoice AI app. End users do not need their own Firebase project, Gemini key, or Firebase sign-in. Firebase web configuration and the App Check site key are public browser settings, not service-account secrets. App Check helps protect requests to Firebase AI Logic; Invoice AI's API separately enforces its own authentication, workspace, and role permissions.
+## License
 
-To configure it:
-
-1. In Firebase Console, select the Invoice AI project and enable **AI Logic** with the **Gemini Developer API** provider.
-2. Add the Firebase web-app values from `.env.example` as frontend environment variables (`VITE_FIREBASE_*`) in local development and production hosting (for example, Vercel).
-3. Register the production web app in Firebase App Check with the reCAPTCHA Enterprise provider. Set `VITE_FIREBASE_APPCHECK_SITE_KEY` to that provider's site key in Vercel. Do not use a debug token in production.
-4. For localhost, the app initializes Firebase's App Check debug provider. Copy its generated debug token from the browser console and safelist that token in Firebase App Check.
-
-Cloud model requests need an internet connection. Firebase App Check is required for production cloud requests. On-device inference requires desktop Chrome 139 or newer, a supported device, and Chrome's Prompt API model. The first model download needs an internet connection and may take several minutes. General questions use Firebase AI Logic Hybrid Inference with `PREFER_IN_CLOUD`: cloud Gemini is preferred online and the local model can take over offline or when cloud AI is unavailable. Once prepared, general questions can work offline while the page remains open. Workspace records always use the permission-checked cloud assistant.
-
-### Hybrid inference demo path
-
-1. Open the deployed app in supported desktop Chrome while online and sign in.
-2. Ask a general question such as **“How can I politely remind a customer about a late invoice?”** The Firebase AI Logic hybrid model prefers cloud Gemini online and can use Chrome's prepared local model offline.
-3. Ask **“Which invoices are overdue?”** to demonstrate the separate cloud path that checks only records available to the signed-in user's role.
-4. With the local model prepared, disconnect the network while keeping the page open and ask another general question. The hybrid model should answer on-device automatically; reconnect afterward.
-
-The project supports the Web/Chrome platform. For contest submission, include the hosted demo, this source repository, an English description of what was built during the contest, and a public YouTube demo video under three minutes.
-
-Review Firebase's current [AI Logic setup](https://firebase.google.com/docs/ai-logic/get-started?platform=web), [function-calling guide](https://firebase.google.com/docs/ai-logic/function-calling), [App Check guide](https://firebase.google.com/docs/ai-logic/app-check), and [pricing and data-use details](https://firebase.google.com/docs/ai-logic/pricing?api=dev) before production use.
+Apache License 2.0. See [`LICENSE`](LICENSE).
