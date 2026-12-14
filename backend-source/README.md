@@ -5,6 +5,12 @@ The React/Vite frontend is maintained in [Invoice-AI-Frontend](https://github.co
 A backend for invoicing, accounts receivable, accounts payable, AI-assisted supplier invoice capture and financial
 reporting for small businesses. Built with ASP.NET Core (.NET 10), EF Core 10 and PostgreSQL.
 
+## Calabar hackathon update
+
+The Calabar additions are implemented in the companion web frontend: users can open a prefilled WhatsApp payment-reminder draft from an unpaid invoice and screen an uploaded transfer receipt against the invoice using Firebase AI Logic. These are frontend workflows; this API does not send WhatsApp messages, validate receipt authenticity, or record a payment from a receipt. The user must verify the deposit in a bank or payment-provider record before recording a payment. See the frontend README for the demo flow and limitations.
+
+Invoice AI is Naira-friendly for Nigerian small businesses, with NGN plan defaults, Paystack payment support, customer phone numbers suitable for `+234` WhatsApp links, and manual CSV/Excel bank-statement reconciliation. Bank uploads are not a direct bank connection. The companion README explains the Nigeria-focused use cases and the limits of AI receipt screening and cash-flow estimates.
+
 Live API docs: https://invoiceaibackend-yk9n.onrender.com/swagger
 (free tier: the first request after idle takes about a minute)
 
@@ -112,9 +118,12 @@ Locally, emails are written to the console, or to the mailbox at http://localhos
 
 - `POST /api/bank-statements/import` accepts a `.csv` or `.xlsx` multipart `file` with `TransactionDate`, `Description`, `Amount`, and `CurrencyCode` columns; `Reference` is optional. Use `yyyy-MM-dd` dates. Amounts are signed: positive for deposits and negative for withdrawals. Invalid rows are returned with their row numbers while valid rows are stored.
 - `GET /api/bank-statements/{batchId}` returns the imported lines and their reconciliation status.
-- `GET /api/bank-statements/lines/{lineId}/suggestions` suggests existing payment matches by exact amount, currency, and a three-day date window, and open invoices with an exact remaining balance.
+- `GET /api/bank-statements/lines/{lineId}/suggestions` suggests existing payment matches by exact amount, currency, and a three-day date window, and issued invoices whose remaining balance can accept the deposit. Exact-balance suggestions appear first; smaller deposits can be recorded as partial payments.
 - `POST /api/bank-statements/lines/{lineId}/match` with `{"paymentId":"..."}` links an incoming statement line to an already recorded payment. It does not create or apply a payment.
+- `POST /api/bank-statements/lines/{lineId}/record-invoice-payment` with `{"invoiceId":"...","exchangeRateToBase":null}` creates a BankTransfer payment from an incoming imported statement line, applies it to an issued invoice, and matches the line in one transaction. For foreign-currency invoices, provide the exchange rate to the workspace currency. The endpoint checks tenant permissions, unresolved line status, positive amount, matching currency, transaction date, invoice balance, and duplicate references. The user must confirm the deposit against the bank's official records in the UI first.
 - `POST /api/bank-statements/lines/{lineId}/ignore` with `{"reason":"..."}` marks a reviewed line as ignored. Imported file content is tenant-scoped, and the same file hash cannot be imported twice into an organization.
+
+Statement uploads are user-provided CSV/XLSX files, not a live connection to a bank. Matching or recording from a statement is an explicit user action; a file can be edited, so confirm important credits through the bank or payment provider. A transfer screenshot or AI extraction is never accepted by this endpoint as proof of payment.
 
 Payment reminders are queued at 7 days before due, on the due date, and 7 and 30 days overdue. The hosted email
 outbox retries failed sends with increasing delays (up to 8 attempts by default) and keeps failed messages for

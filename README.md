@@ -24,7 +24,7 @@ Invoice AI is an invoicing and bookkeeping workspace for freelancers and small b
 ### Payments, bank records, and reconciliation
 - Configure Paystack payment accounts, accept invoice payments, and manage plan checkout and billing history.
 - Import CSV/Excel bank statements and compare lines to recorded payments or open invoices.
-- Reconciliation suggestions do not create or record payments by themselves; the user reviews and applies matches.
+- Match a statement line to an existing payment, or explicitly record a deposit against an eligible invoice after confirming it in the bank's official records. The selected incoming line, invoice balance, payment, and reconciliation match are saved in one transaction.
 
 ### Reports and financial tools
 - Dashboard, financial summaries, income/expense reports, year comparisons, receivables/payables aging, and financial-record exports.
@@ -40,7 +40,9 @@ Invoice AI is an invoicing and bookkeeping workspace for freelancers and small b
 - **WhatsApp payment reminders:** for an unpaid issued invoice, the app opens WhatsApp with the customer's saved phone number and a prefilled reminder including the invoice, balance, and due date when available. The business owner reviews and sends it. There is no background or automatic WhatsApp sending. Nigeria is the default calling code for local numbers; other contacts need a supported saved country code and a WhatsApp account.
 - **Transfer receipt screening:** from an invoice with a balance, choose a JPG, PNG, WebP, or PDF transfer receipt (up to 5 MB). Firebase AI Logic extracts visible payer, payee, amount, currency, date, reference, and status, then flags obvious amount/currency/payer/status mismatches for human review. It does not certify a receipt as real, check the bank, save a payment, or mark an invoice paid. Receipts can be altered or reversed; verify the actual deposit through the bank or payment provider before recording payment.
 
-**Features built during the Calabar hackathon sprint:** customer-reviewed WhatsApp reminder links and invoice-linked transfer-receipt screening. The rest of the features above are existing Invoice AI functionality and are not claimed as new sprint work.
+**Features built during the Calabar hackathon sprint:** customer-reviewed WhatsApp reminder links, invoice-linked transfer-receipt screening, and user-confirmed bank-statement payment recording. The rest of the features above are existing Invoice AI functionality and are not claimed as new sprint work.
+
+**Payment confirmation improvement:** reconciliation can now create a payment from a user-selected incoming bank-statement line and apply it to an open invoice. It is an explicit, permission-checked action and supports partial payments. It is not a direct bank connection: the user must obtain and review the statement and confirm the credit. This improves the review workflow but does not certify a file as authentic.
 
 ## Why Invoice AI is useful for Nigerian businesses
 
@@ -75,8 +77,8 @@ See [`backend-source/README.md`](backend-source/README.md) for .NET setup, datab
 ## Calabar demo path
 
 1. Sign in and open an unpaid issued invoice with a customer phone number. Choose **Open WhatsApp reminder**, review the prefilled message in WhatsApp, and decide whether to send it.
-2. On the same invoice, choose an image or PDF transfer receipt and select **Review receipt**. Check the extracted fields and mismatch notes, then verify the actual deposit in the bank or payment-provider record before recording anything.
-3. Demonstrate the existing bank statement import/reconciliation flow to show how verified recorded payments can be matched to bank activity.
+2. On the same invoice, choose an image or PDF transfer receipt and select **Review receipt**. Check the extracted fields and mismatch notes, then verify the actual deposit in the bank or payment-provider record; a receipt does not confirm payment.
+3. Import a bank statement CSV/XLSX. Find an incoming deposit, review the suggested open invoice, confirm the credit against official bank records, and choose **Record payment**. Invoice AI records the payment and reconciles that statement line together.
 
 ## Privacy and accuracy
 

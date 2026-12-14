@@ -591,6 +591,26 @@ function TransferReceiptReview({ invoice }) {
  </section>;
 }
 
+function BankDepositInvoiceOption({ line, invoice, onRecorded, onError }) {
+  const [exchangeRate,setExchangeRate]=useState("");
+  const [confirmed,setConfirmed]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const needsRate=invoice.currencyCode!==invoice.baseCurrencyCode;
+  async function recordDeposit(){
+    setBusy(true);onError("");
+    try{
+      await api(`/api/bank-statements/lines/${line.id}/record-invoice-payment`,{method:"POST",body:{invoiceId:invoice.invoiceId,...(needsRate?{exchangeRateToBase:Number(exchangeRate)}:{})}});
+      await onRecorded();
+    }catch(error){onError(error.message)}finally{setBusy(false)}
+  }
+  return <div className="ws-bank-invoice-option">
+    <span><b>{invoice.invoiceNumber?`Invoice ${invoice.invoiceNumber}`:"Open invoice"} · {invoice.customerName}</b><small>Deposit: {line.currencyCode} {Number(line.amount).toLocaleString()} · Balance: {invoice.currencyCode} {Number(invoice.balance).toLocaleString()} · {invoice.exactBalance?"Exact balance":"Partial payment"}</small></span>
+    {needsRate&&<label>Rate: 1 {invoice.currencyCode} = <input type="number" min="0.00000001" step="0.00000001" value={exchangeRate} onChange={e=>setExchangeRate(e.target.value)} required/> {invoice.baseCurrencyCode}</label>}
+    <label className="ws-bank-deposit-confirm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I checked this deposit against the bank’s official records.</label>
+    <button className="ws-row-action" disabled={!confirmed||busy||(needsRate&&(!exchangeRate||Number(exchangeRate)<=0))} onClick={recordDeposit}>{busy?"Recording…":"Record payment"}</button>
+  </div>;
+}
+
 function InvoicePdfPreview({ invoices, loading, loadError, onRetry, initialInvoiceId, navigate }) {
   const invoiceRows = Array.isArray(invoices)
     ? invoices
@@ -1506,10 +1526,10 @@ export default function Workspace({ path, navigate }) {
             const isMatched=line.status==="Matched", isReviewed=line.status==="Ignored", isDeposit=Number(line.amount)>0;
             return <article className={`ws-reconcile-line ${isMatched?"matched":""}`} key={line.id}>
               <div className="ws-reconcile-line-main"><span className="ws-reconcile-date">{new Date(line.transactionDate).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}</span><div className="ws-reconcile-description"><b>{line.description}</b><small>{line.reference ? `Reference: ${line.reference}` : "No bank reference provided"}</small></div><strong>{line.currencyCode} {Number(line.amount).toLocaleString()}</strong><span className={`ws-reconcile-badge ${isMatched?"matched":isReviewed?"reviewed":"review"}`}>{isMatched?"Matched":isReviewed?"Reviewed":"Needs review"}</span></div>
-              {!isMatched&&!isReviewed&&<div className="ws-reconcile-line-actions">{isDeposit?<><button className="ws-row-action" onClick={async()=>{try{const result=await api(`/api/bank-statements/lines/${line.id}/suggestions`);setSuggestions(s=>({...s,[line.id]:result}))}catch(x){setError(x.message)}}}>{suggestions[line.id]?"Refresh suggestions":"Find matching customer payment"}</button>{suggestions[line.id]?.payments?.length===0&&<small>No matching customer payment found. You can leave it for later.</small>}</>:<><span className="ws-reconcile-outgoing-note">Money went out. Supplier payment matching isn’t available here yet.</span><button className="ws-row-action" onClick={async()=>{setBusy(true);setError("");try{await api(`/api/bank-statements/lines/${line.id}/ignore`,{method:"POST",body:{reason:"Reviewed; no customer payment to match."}});setBatchDetails(await api(`/api/bank-statements/${batchId.trim()}`))}catch(x){setError(x.message)}finally{setBusy(false)}}}>Mark as reviewed</button></>}</div>}
+              {!isMatched&&!isReviewed&&<div className="ws-reconcile-line-actions">{isDeposit?<><button className="ws-row-action" onClick={async()=>{try{const result=await api(`/api/bank-statements/lines/${line.id}/suggestions`);setSuggestions(s=>({...s,[line.id]:result}))}catch(x){setError(x.message)}}}>{suggestions[line.id]?"Refresh suggestions":"Find matching payments or invoices"}</button>{suggestions[line.id]?.payments?.length===0&&suggestions[line.id]?.invoices?.length===0&&<small>No possible payment or invoice match found. You can leave it for later.</small>}</>:<><span className="ws-reconcile-outgoing-note">Money went out. Supplier payment matching isn’t available here yet.</span><button className="ws-row-action" onClick={async()=>{setBusy(true);setError("");try{await api(`/api/bank-statements/lines/${line.id}/ignore`,{method:"POST",body:{reason:"Reviewed; no customer payment to match."}});setBatchDetails(await api(`/api/bank-statements/${batchId.trim()}`))}catch(x){setError(x.message)}finally{setBusy(false)}}}>Mark as reviewed</button></>}</div>}
               {isMatched&&<div className="ws-reconcile-line-actions"><span className="ws-reconcile-outgoing-note">Matched to a recorded customer payment.</span></div>}
               {suggestions[line.id]?.payments?.length>0&&!isMatched&&!isReviewed&&<div className="ws-match-options"><span>Possible matches</span>{suggestions[line.id].payments.map(payment=><button key={payment.paymentId} onClick={async()=>{setBusy(true);setError("");try{await api(`/api/bank-statements/lines/${line.id}/match`,{method:"POST",body:{paymentId:payment.paymentId}});setBatchDetails(await api(`/api/bank-statements/${batchId.trim()}`));setSuggestions(s=>({...s,[line.id]:null}))}catch(x){setError(x.message)}finally{setBusy(false)}}}><span><b>{payment.invoiceNumber ? `Invoice ${payment.invoiceNumber}` : `Payment from ${payment.customerName}`}</b><small>{payment.currencyCode} {Number(payment.amount).toLocaleString()} · {new Date(payment.paidOn).toLocaleDateString()}</small></span><i>{payment.referenceMatches?"Reference matches":"Match payment"}</i></button>)}</div>}
-            </article>;
+                          {suggestions[line.id]?.invoices?.length>0&&!isMatched&&!isReviewed&&<div className="ws-match-options"><span>Open invoices that may match this deposit · confirm the statement first</span>{suggestions[line.id].invoices.map(invoice=><BankDepositInvoiceOption key={invoice.invoiceId} line={line} invoice={invoice} onError={setError} onRecorded={async()=>{setBatchDetails(await api(`/api/bank-statements/${batchId.trim()}`));setSuggestions(s=>({...s,[line.id]:null}))}}/>)}</div>}</article>;
           })}</div>
         </section>}
       </section>}
