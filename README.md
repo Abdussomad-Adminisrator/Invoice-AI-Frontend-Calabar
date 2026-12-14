@@ -42,6 +42,14 @@ Invoice AI is an invoicing and bookkeeping workspace for freelancers and small b
 
 **Features built during the Calabar hackathon sprint:** customer-reviewed WhatsApp reminder links and invoice-linked transfer-receipt screening. The rest of the features above are existing Invoice AI functionality and are not claimed as new sprint work.
 
+## Why Invoice AI is useful for Nigerian businesses
+
+Invoice AI is intended to help Nigerian freelancers, traders, service providers, and small businesses keep day-to-day money records in one place: issue an invoice in Naira, see what each customer still owes, track supplier bills and payments, and review expected cash movement before bills come due. Paystack is integrated for payment-account setup and online invoice payments. Invoice AI also supports bank-statement uploads so a business can compare a downloaded CSV/Excel statement with its recorded transactions; it does not connect directly to a bank account.
+
+Email payment reminders use the existing scheduled reminder system. For WhatsApp, the app prepares a customer-specific draft from an unpaid invoice using the customer's saved phone number; the business owner reviews and sends it. Nigerian local numbers can use the `+234` country code (local numbers beginning with `0` are converted when the customer's country is Nigeria or unset). WhatsApp is not sent automatically.
+
+The assistant can screen transfer alerts for details that may not match the invoice, which can help a business decide what to verify. This is not bank verification or definitive fake-alert detection. Nigerian transfer receipts and screenshots can be misleading or altered, so confirm the credit in the bank or payment provider before recording payment. Forecasts use recorded invoices and supplier bills and should be treated as estimates, not guaranteed cash availability.
+
 ## Technology
 
 - Frontend: React, Vite, Firebase JavaScript SDK, Firebase AI Logic, Firebase App Check.
