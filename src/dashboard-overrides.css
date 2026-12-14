@@ -650,3 +650,12 @@
 .ws-bank-invoice-option label input[type=number]{width:120px}
 .ws-bank-invoice-option .ws-bank-deposit-confirm{font-weight:600}
 .ws-bank-invoice-option .ws-bank-deposit-confirm input{width:16px;height:16px;accent-color:#0874f9}
+.ws-forecast-history{display:grid;gap:12px;margin:16px 0;padding:16px;border:1px solid #e3eaf3;border-radius:12px;background:#f9fbfe}
+.ws-forecast-history>div:first-child h4{margin:0;font-size:14px}
+.ws-forecast-history>div:first-child p{margin:4px 0 0;color:#718198;font-size:11px}
+.ws-forecast-history-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ws-forecast-history-metrics article{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid #e8edf4;border-radius:9px;background:#fff}
+.ws-forecast-history-metrics span{font-size:11px;color:#718198}
+.ws-forecast-history-metrics b{font-size:16px;color:#112648}
+.ws-forecast-history-metrics small,.ws-forecast-history>small{font-size:10px;color:#718198}
+@media(max-width:700px){.ws-forecast-history-metrics{grid-template-columns:1fr}}

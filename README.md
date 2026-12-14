@@ -28,7 +28,7 @@ Invoice AI is an invoicing and bookkeeping workspace for freelancers and small b
 
 ### Reports and financial tools
 - Dashboard, financial summaries, income/expense reports, year comparisons, receivables/payables aging, and financial-record exports.
-- A 30-day cash-flow forecast based on recorded invoices and supplier bills. It is an estimate of expected cash movement, not a bank balance or guaranteed forecast.
+- A 30-day cash-flow forecast from due invoices and supplier bills, with overdue balances separated. It also shows customer and supplier payments recorded over the previous three complete months as context, without assuming past payments will repeat. This is expected movement, not a bank balance or guaranteed forecast.
 - Financial health, credit-readiness organization, and plain-language financial safety guidance.
 
 ### Invoice AI assistant
@@ -43,6 +43,8 @@ Invoice AI is an invoicing and bookkeeping workspace for freelancers and small b
 **Features built during the Calabar hackathon sprint:** customer-reviewed WhatsApp reminder links, invoice-linked transfer-receipt screening, and user-confirmed bank-statement payment recording. The rest of the features above are existing Invoice AI functionality and are not claimed as new sprint work.
 
 **Payment confirmation improvement:** reconciliation can now create a payment from a user-selected incoming bank-statement line and apply it to an open invoice. It is an explicit, permission-checked action and supports partial payments. It is not a direct bank connection: the user must obtain and review the statement and confirm the credit. This improves the review workflow but does not certify a file as authentic.
+
+**Forecast context improvement:** the financial-health forecast now shows the average customer payments received and supplier payments made across the previous three complete calendar months. These are recorded-history figures only; Invoice AI keeps them separate from upcoming due amounts and does not claim that past behavior predicts future cash.
 
 ## Why Invoice AI is useful for Nigerian businesses
 
