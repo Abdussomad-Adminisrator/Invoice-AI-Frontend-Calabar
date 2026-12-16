@@ -33,6 +33,7 @@ Invoice AI is an invoicing and bookkeeping workspace for freelancers and small b
 
 ### Invoice AI assistant
 - Firebase AI Logic with Gemini Developer API answers general business and bookkeeping questions, can analyze supported attachments, and can generate images.
+- Image generation uses Gemini Nano Banana 3 with Nano Banana 2.1 fallback, a 60-second timeout per model attempt, and downloadable image output. Firebase image generation requires a Blaze billing plan; it is not available through the on-device model.
 - For general questions, hybrid inference prefers cloud Gemini and can fall back to a prepared on-device model in supported desktop Chrome. Initial on-device setup requires internet and model download. Workspace-record questions use authenticated, permission-checked, read-only financial tools through the API and require a connection.
 - Supplier-document extraction is user-initiated and requires review before a draft bill is created. The assistant does not get direct database access or permission to change financial records.
 

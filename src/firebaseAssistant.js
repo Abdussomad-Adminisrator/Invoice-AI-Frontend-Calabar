@@ -3,8 +3,9 @@ import { getFirebaseRuntime } from "./firebaseRuntime";
 
 const MODEL = "gemini-3.8-flash";
 const FALLBACK_MODEL = "gemini-3.5-flash-lite";
-const IMAGE_MODEL = "gemini-nano-banana-2.1";
-const IMAGE_FALLBACK_MODEL = "gemini-3.1-flash-image";
+const IMAGE_MODEL = "gemini-nano-banana-3";
+const IMAGE_FALLBACK_MODEL = "gemini-nano-banana-2.1";
+const IMAGE_MODEL_TIMEOUT_MS = 60_000;
 const MAX_TOOL_CALLS_PER_ROUND = 4;
 const MAX_EXTRACTION_FILE_BYTES = 5 * 1024 * 1024;
 const WORKSPACE_ANSWER_TIMEOUT_MS = 120_000;
@@ -237,10 +238,15 @@ export async function generateAssistantImage(prompt, referenceImage = null) {
   }
 
   const runtime = await getFirebaseRuntime();
-  const promptParts = [description];
+  const promptParts = [referenceImage
+    ? `Edit the attached reference image as requested. Return an image. Request: ${description}`
+    : `Generate an image for the following request and return an image, not a text-only answer: ${description}`];
   if (referenceImage) promptParts.push(await fileAsInlineData(referenceImage));
   let lastError;
   for (const modelName of [IMAGE_MODEL, IMAGE_FALLBACK_MODEL]) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(new DOMException(
+      "Image generation timed out.", "TimeoutError")), IMAGE_MODEL_TIMEOUT_MS);
     try {
       const model = runtime.getGenerativeModel(runtime.ai, {
         model: modelName,
@@ -249,7 +255,7 @@ export async function generateAssistantImage(prompt, referenceImage = null) {
           imageConfig: { aspectRatio: "1:1", imageSize: "1K" }
         }
       });
-      const result = await model.generateContent(promptParts);
+      const result = await model.generateContent(promptParts, { signal: controller.signal });
       const parts = result.response.candidates?.flatMap(candidate => candidate.content?.parts || []) || [];
       const imagePart = parts.find(part => part.inlineData?.data && String(part.inlineData.mimeType || "").startsWith("image/"));
       if (!imagePart) throw new Error("No image was generated. Please revise the prompt and try again.");
@@ -259,8 +265,10 @@ export async function generateAssistantImage(prompt, referenceImage = null) {
         mimeType: imagePart.inlineData.mimeType
       };
     } catch (error) {
-      lastError = error;
-      if (!isTransientModelError(error) || modelName === IMAGE_FALLBACK_MODEL) throw error;
+      lastError = controller.signal.aborted ? controller.signal.reason || error : error;
+      if (!isTransientModelError(lastError) || modelName === IMAGE_FALLBACK_MODEL) throw lastError;
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
   throw lastError || new Error("Image creation failed. Please try again later.");
