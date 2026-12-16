@@ -1,6 +1,19 @@
 # Invoice AI
 
-Invoice AI is an invoicing and bookkeeping workspace for freelancers and small businesses. This repository contains the React/Vite web app and a backend source snapshot in [`backend-source/`](backend-source/). The API is built with ASP.NET Core, EF Core, and PostgreSQL. Both standalone source repositories use the Apache 2.0 license.
+Invoice AI is an invoicing and bookkeeping workspace for freelancers and small businesses. This repository contains the React/Vite web app and a backend source snapshot in [`backend-source/`](backend-source/). The API is built with ASP.NET Core, EF Core, and PostgreSQL. The separate [Calabar backend repository](https://github.com/Abdussomad-Adminisrator/InvoiceAIBackend-Calabar) contains the API source. Both Calabar repositories use the Apache 2.0 license.
+
+## TCC Hackathon 2026
+
+**Participant:** Ajibike Abdussomad.
+
+**Local problem addressed:** Nigerian freelancers, traders, and service providers need a practical way to issue Naira invoices, follow up unpaid balances, review supplier bills, and reconcile incoming transfers against their records. Invoice AI brings those bookkeeping steps together and makes the final payment decision depend on a user-reviewed bank or payment-provider record.
+
+**Existing product and sprint work:** Invoice AI existed before this hackathon. The Calabar sprint additions are customer-opt-in WhatsApp invoice reminders with email fallback, invoice-linked transfer-receipt screening for human review, user-confirmed payment recording from an imported bank statement, and clearer recent-payment context in the cash-flow view. The rest of the product features below are pre-existing functionality.
+
+**AI tools used:**
+- OpenAI Codex (GPT-6) assisted with implementation, debugging, code review, and documentation.
+- Firebase AI Logic with the Gemini Developer API powers the in-app financial assistant, document/receipt analysis, and image generation. These are product services, separate from the coding assistant.
+- The browser Prompt API provides the optional on-device general-help mode in supported browsers; it does not access workspace financial records.
 
 ## Features
 
