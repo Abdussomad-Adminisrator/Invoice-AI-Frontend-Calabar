@@ -704,3 +704,21 @@
 .workspace .ws-transfer-caution{margin:12px 0 0;border-radius:0 8px 8px 0;background:#fff9ed;color:#71571f;font-size:11px}
 .workspace .ws-transfer-error{margin:0;color:#a23535;font-size:11px}
 @media(max-width:700px){.workspace .ws-detail{padding:12px}.workspace .ws-invoice-lines-section,.workspace .ws-invoice-actions,.workspace .ws-transfer-review{padding:13px}.workspace .ws-invoice-section-heading{align-items:flex-start}.workspace .ws-record-actions{align-items:stretch;flex-direction:column}.workspace .ws-record-actions>*{width:100%}.workspace .ws-record-actions form{margin:0}.workspace .ws-record-actions form input{flex:1;min-width:0}.workspace .ws-transfer-review form{align-items:stretch;flex-direction:column}.workspace .ws-transfer-review form>*{width:100%}}
+
+/* Fix inherited form-control sizing on the WhatsApp consent checkbox and sharpen the sections. */
+.workspace .ws-invoice-lines-section{padding:17px;border-color:#e3dcf1;box-shadow:0 5px 18px #24164a08}
+.workspace .ws-invoice-section-heading{padding:0 0 11px;border-bottom:1px solid #f0edf5}
+.workspace .ws-table-invoice-lines th{background:#f4f0fb;color:#655d7a}
+.workspace .ws-table-invoice-lines tbody tr{transition:background-color .16s ease}
+.workspace .ws-table-invoice-lines tbody tr:nth-child(even){background:#fcfbfe}
+.workspace .ws-table-invoice-lines tbody tr:hover{background:#f7f3ff}
+.workspace .ws-invoice-actions{border-left:3px solid #7544e8}
+.workspace .ws-record-actions>label.ws-whatsapp-consent{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;width:auto;min-height:38px;margin:0;padding:0 11px;border:1px solid #e5dff0;border-radius:9px;background:#faf9fd;color:#52496d;font-size:10px;line-height:1.35;white-space:nowrap}
+.workspace .ws-record-actions>label.ws-whatsapp-consent input[type=checkbox]{flex:0 0 16px;width:16px;height:16px;min-height:16px;margin:0;padding:0;border:0;border-radius:4px;accent-color:#6840da;box-shadow:none}
+.workspace .ws-transfer-review{border-color:#e3dcf1;background:linear-gradient(145deg,#faf8ff,#f4f0fb)}
+.workspace .ws-transfer-file input{max-width:100%;font-size:0}
+.workspace .ws-transfer-file input::file-selector-button{margin-right:9px;padding:8px 11px;border:1px solid #ded5ef;border-radius:8px;background:#fff;color:#46366f;font:600 11px 'DM Sans',Arial,sans-serif;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.workspace .ws-transfer-file input::file-selector-button:hover{border-color:#a98de6;background:#f8f4ff}
+.workspace .ws-transfer-review form .ws-button{border-color:#d8c9f4;background:#fff;color:#5932bd}
+.workspace .ws-transfer-review form .ws-button:not(:disabled):hover{border-color:#8c65dc;background:#f6f1ff}
+@media(max-width:700px){.workspace .ws-record-actions>label.ws-whatsapp-consent{width:100%;white-space:normal}.workspace .ws-transfer-file input{font-size:11px}}
