@@ -3,6 +3,7 @@ import { getFirebaseRuntime } from "./firebaseRuntime";
 
 const MODEL = "gemini-3.8-flash";
 const FALLBACK_MODEL = "gemini-3.5-flash-lite";
+const MULTIMODAL_ATTACHMENT_MODEL = "gemini-4-hydrogen";
 const IMAGE_MODEL = "gemini-nano-banana-3";
 const IMAGE_FALLBACK_MODEL = "gemini-nano-banana-2.1";
 const IMAGE_MODEL_TIMEOUT_MS = 60_000;
@@ -149,12 +150,15 @@ export async function askFirebaseAssistant(question, conversationHistory = [], o
     const session = await api("/api/assistant/session", { method: "POST", body: { question: text }, signal });
     const tools = Array.isArray(session.tools) ? session.tools : [];
     const allowedNames = new Set(tools.map(tool => tool.name));
+    const useMultimodalAttachmentModel = Boolean(file && needsMultimodalAttachmentModel(file));
     const runtime = await getFirebaseRuntime();
     const declarations = tools.map(tool => toFirebaseFunction(tool, runtime.Schema, runtime.SchemaType));
     const modelOptions = {
-      systemInstruction: assistantSystemInstruction(session),
+      systemInstruction: useMultimodalAttachmentModel
+        ? `${assistantSystemInstruction(session)}\nFor this request, answer from the attached file and conversation only. Workspace financial tools are unavailable in this file-analysis request.`
+        : assistantSystemInstruction(session),
       generationConfig: { temperature: 0.2, maxOutputTokens: 1000 },
-      ...(declarations.length ? { tools: [{ functionDeclarations: declarations }] } : {})
+      ...(!useMultimodalAttachmentModel && declarations.length ? { tools: [{ functionDeclarations: declarations }] } : {})
     };
 
     const history = Array.isArray(conversationHistory)
@@ -163,7 +167,8 @@ export async function askFirebaseAssistant(question, conversationHistory = [], o
         .slice(-8)
         .map(message => ({ role: message.role, parts: [{ text: message.text.slice(0, 2000) }] }))
       : [];
-    let chat = runtime.getGenerativeModel(runtime.ai, { ...modelOptions, model: session.model || MODEL }).startChat({ history });
+    const requestModel = useMultimodalAttachmentModel ? MULTIMODAL_ATTACHMENT_MODEL : session.model || MODEL;
+    let chat = runtime.getGenerativeModel(runtime.ai, { ...modelOptions, model: requestModel }).startChat({ history });
     const request = file
       ? [text || `Please review the attached file and summarize its relevant details. File name: ${file.name}`, await assistantFilePart(file)]
       : text;
@@ -171,7 +176,7 @@ export async function askFirebaseAssistant(question, conversationHistory = [], o
     try {
       response = await sendMessageStream(chat, request, onText, signal);
     } catch (error) {
-      if (!isTransientModelError(error) || (session.model || MODEL) === FALLBACK_MODEL) throw error;
+      if (useMultimodalAttachmentModel || !isTransientModelError(error) || (session.model || MODEL) === FALLBACK_MODEL) throw error;
       chat = runtime.getGenerativeModel(runtime.ai, { ...modelOptions, model: FALLBACK_MODEL }).startChat({ history });
       onText?.("");
       response = await sendMessageStream(chat, request, onText, signal);
@@ -277,9 +282,42 @@ export async function generateAssistantImage(prompt, referenceImage = null) {
 const ASSISTANT_TEXT_FILE_EXTENSIONS = /\.(txt|md|markdown|csv|json|log)$/i;
 const ASSISTANT_TEXT_FILE_TYPES = new Set(["text/plain", "text/markdown", "text/csv", "application/json"]);
 const MAX_ASSISTANT_TEXT_CHARS = 250_000;
+const OFFICE_ATTACHMENT_TYPES = new Set([
+  "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.template", "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.oasis.opendocument.text",
+  "application/vnd.oasis.opendocument.presentation", "application/vnd.oasis.opendocument.spreadsheet"
+]);
+const SPECIALIZED_ATTACHMENT_MIME_TYPES = new Set([
+  ...OFFICE_ATTACHMENT_TYPES,
+  "video/x-flv", "video/quicktime", "video/mpeg", "video/mpegps", "video/mpg", "video/mp4", "video/webm", "video/wmv", "video/3gpp",
+  "audio/aac", "audio/flac", "audio/mpeg", "audio/mp4", "audio/mpga", "audio/opus", "audio/pcm", "audio/wav", "audio/webm"
+]);
+const ASSISTANT_ATTACHMENT_MIME_BY_EXTENSION = {
+  doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  dotx: "application/vnd.openxmlformats-officedocument.wordprocessingml.template", ppt: "application/vnd.ms-powerpoint",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", odt: "application/vnd.oasis.opendocument.text",
+  odp: "application/vnd.oasis.opendocument.presentation", ods: "application/vnd.oasis.opendocument.spreadsheet",
+  flv: "video/x-flv", mov: "video/quicktime", mpeg: "video/mpeg", mpegps: "video/mpegps", mpg: "video/mpg",
+  mp4: "video/mp4", webm: "video/webm", wmv: "video/wmv", "3gp": "video/3gpp", aac: "audio/aac",
+  flac: "audio/flac", mp3: "audio/mpeg", m4a: "audio/mp4", mpga: "audio/mpga", opus: "audio/opus", wav: "audio/wav"
+};
+
+function assistantAttachmentMimeType(file) {
+  if (file.type) return file.type;
+  const extension = String(file.name || "").split(".").pop()?.toLowerCase();
+  return ASSISTANT_ATTACHMENT_MIME_BY_EXTENSION[extension] || "application/octet-stream";
+}
+
+function needsMultimodalAttachmentModel(file) {
+  return SPECIALIZED_ATTACHMENT_MIME_TYPES.has(assistantAttachmentMimeType(file));
+}
 
 async function assistantFilePart(file) {
-  const isText = ASSISTANT_TEXT_FILE_TYPES.has(file.type) || ASSISTANT_TEXT_FILE_EXTENSIONS.test(file.name);
+  const mimeType = assistantAttachmentMimeType(file);
+  const isText = ASSISTANT_TEXT_FILE_TYPES.has(mimeType) || ASSISTANT_TEXT_FILE_EXTENSIONS.test(file.name);
   if (!isText) return fileAsInlineData(file);
   const contents = await file.text();
   if (!contents.trim()) throw new Error("That file is empty. Choose a file with text to analyze.");
@@ -294,7 +332,7 @@ function fileAsInlineData(file) {
       const dataUrl = String(reader.result || "");
       const comma = dataUrl.indexOf(",");
       if (comma < 0) return reject(new Error("The selected invoice could not be prepared for reading."));
-      resolve({ inlineData: { mimeType: file.type || "application/octet-stream", data: dataUrl.slice(comma + 1) } });
+      resolve({ inlineData: { mimeType: assistantAttachmentMimeType(file), data: dataUrl.slice(comma + 1) } });
     };
     reader.readAsDataURL(file);
   });
