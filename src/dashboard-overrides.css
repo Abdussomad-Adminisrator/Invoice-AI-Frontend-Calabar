@@ -661,3 +661,46 @@
 .ws-forecast-history-metrics b{font-size:16px;color:#112648}
 .ws-forecast-history-metrics small,.ws-forecast-history>small{font-size:10px;color:#718198}
 @media(max-width:700px){.ws-forecast-history-metrics{grid-template-columns:1fr}}
+
+/* Invoice detail polish: clearer item hierarchy, actions, and receipt review. */
+.workspace .ws-detail{gap:16px;padding:18px;border-color:#e8e2f3;border-radius:16px;background:linear-gradient(180deg,#fff 0%,#fcfbff 100%);box-shadow:0 8px 26px #2a185408}
+.workspace .ws-invoice-lines-section{gap:10px;padding:16px;border:1px solid #ebe6f4;border-radius:14px;background:#fff}
+.workspace .ws-invoice-section-heading{align-items:center;padding:0 2px}
+.workspace .ws-invoice-section-heading h4,.workspace .ws-invoice-actions-heading h4{color:#271d4e;font-size:14px;font-weight:750;letter-spacing:-.15px}
+.workspace .ws-invoice-section-heading p,.workspace .ws-invoice-actions-heading p{margin-top:4px;color:#77718a;font-size:11px;line-height:1.45}
+.workspace .ws-invoice-section-heading .ws-button{min-height:37px;padding:0 13px;border-radius:9px;font-size:11px}
+.workspace .ws-table-invoice-lines,.workspace .ws-table-invoice-payments{border-color:#e8e3f0;border-radius:11px;box-shadow:none}
+.workspace .ws-table-invoice-lines table{min-width:790px}
+.workspace .ws-table-invoice-lines th{padding:11px 13px;background:#f7f5fb;color:#77718a;font-size:9px;letter-spacing:.075em}
+.workspace .ws-table-invoice-lines td{padding:13px;color:#332b4c;font-size:12px;line-height:1.55}
+.workspace .ws-table-invoice-lines td:first-child{color:#89839a;font-weight:650}
+.workspace .ws-table-invoice-lines th:nth-child(2),.workspace .ws-table-invoice-lines td:nth-child(2){min-width:260px;max-width:420px}
+.workspace .ws-table-invoice-lines td:nth-child(3){text-align:center}
+.workspace .ws-table-invoice-lines td:nth-child(n+4){font-variant-numeric:tabular-nums}
+.workspace .ws-table-invoice-lines td:last-child{color:#2b2054;font-weight:750}
+.workspace .ws-invoice-actions{display:grid;gap:12px;padding:16px;border-color:#e8e2f3;border-radius:14px;background:#fff;box-shadow:0 4px 16px #2a185406}
+.workspace .ws-invoice-actions-heading{margin:0}
+.workspace .ws-invoice-status{padding:6px 10px;font-size:10px;letter-spacing:.01em}
+.workspace .ws-invoice-delivery-note,.workspace .ws-invoice-reminder-info{margin:0;padding:10px 12px;border:1px solid #e9e1fb;border-radius:10px;background:#f8f5ff;color:#554a75;font-size:11px;line-height:1.55}
+.workspace .ws-record-actions{align-items:center;gap:8px}
+.workspace .ws-record-actions .ws-button{min-height:38px;padding:0 12px;border-radius:9px;font-size:11px;font-weight:650;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background-color .16s ease}
+.workspace .ws-record-actions .ws-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 14px #43229116}
+.workspace .ws-record-actions form{gap:7px;margin-left:auto}
+.workspace .ws-record-actions form input{min-width:135px;min-height:38px;font-size:11px}
+.workspace .ws-record-actions form .ws-button{border-color:#f0d9db;color:#a33c46;background:#fff}
+.workspace .ws-whatsapp-consent{min-height:38px;padding:0 10px;border:1px solid #e8e2f3;border-radius:9px;background:#faf9fd;font-size:10px}
+.workspace .ws-whatsapp-consent input{width:15px;height:15px;accent-color:#6840da}
+.workspace .ws-transfer-review{display:grid;gap:12px;margin:0;padding:17px;border-color:#e6def5;border-radius:14px;background:linear-gradient(145deg,#fbfaff,#f6f3fc)}
+.workspace .ws-transfer-review h3{margin:0 0 4px;color:#271d4e;font-size:15px;font-weight:750;letter-spacing:-.15px}
+.workspace .ws-transfer-review>div:first-child p{margin:0;color:#77718a;font-size:11px;line-height:1.55}
+.workspace .ws-transfer-review form{align-items:end;gap:10px;margin:0;padding:12px;border:1px solid #ebe5f5;border-radius:11px;background:#fff}
+.workspace .ws-transfer-file{gap:7px;color:#41385e;font-size:11px;font-weight:700}
+.workspace .ws-transfer-file input{max-width:min(100%,420px);color:#68617a;font-size:11px}
+.workspace .ws-transfer-review form .ws-button{min-height:37px;padding:0 13px;border-radius:9px;font-size:11px}
+.workspace .ws-transfer-result{margin:0;padding:14px;border-color:#e8e2f0;border-radius:11px;background:#fff}
+.workspace .ws-transfer-result h4{color:#2b2054;font-size:12px}
+.workspace .ws-transfer-result dt{color:#858097;font-size:10px}
+.workspace .ws-transfer-result dd{color:#342c4d;font-size:12px}
+.workspace .ws-transfer-caution{margin:12px 0 0;border-radius:0 8px 8px 0;background:#fff9ed;color:#71571f;font-size:11px}
+.workspace .ws-transfer-error{margin:0;color:#a23535;font-size:11px}
+@media(max-width:700px){.workspace .ws-detail{padding:12px}.workspace .ws-invoice-lines-section,.workspace .ws-invoice-actions,.workspace .ws-transfer-review{padding:13px}.workspace .ws-invoice-section-heading{align-items:flex-start}.workspace .ws-record-actions{align-items:stretch;flex-direction:column}.workspace .ws-record-actions>*{width:100%}.workspace .ws-record-actions form{margin:0}.workspace .ws-record-actions form input{flex:1;min-width:0}.workspace .ws-transfer-review form{align-items:stretch;flex-direction:column}.workspace .ws-transfer-review form>*{width:100%}}
