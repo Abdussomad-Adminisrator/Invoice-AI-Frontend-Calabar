@@ -722,3 +722,62 @@
 .workspace .ws-transfer-review form .ws-button{border-color:#d8c9f4;background:#fff;color:#5932bd}
 .workspace .ws-transfer-review form .ws-button:not(:disabled):hover{border-color:#8c65dc;background:#f6f1ff}
 @media(max-width:700px){.workspace .ws-record-actions>label.ws-whatsapp-consent{width:100%;white-space:normal}.workspace .ws-transfer-file input{font-size:11px}}
+
+/* Invoice details restyle: flatter frame, aligned line items, clear action hierarchy, matching receipt section. */
+.workspace .ws-detail.ws-invoice-detail{gap:14px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.workspace .ws-invoice-detail .ws-invoice-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.workspace .ws-invoice-detail .ws-invoice-title-row .ws-invoice-status{padding:5px 10px;font-size:10px;font-weight:750}
+.workspace .ws-invoice-detail .ws-invoice-lines-section,.workspace .ws-invoice-detail .ws-invoice-actions,.workspace .ws-invoice-detail .ws-transfer-review{padding:18px;border:1px solid #e6e0f1;border-radius:14px;background:#fff;box-shadow:0 4px 16px #2a185406}
+.workspace .ws-invoice-detail .ws-invoice-actions{border-left:1px solid #e6e0f1}
+.workspace .ws-invoice-detail .ws-invoice-section-heading{padding:0 0 12px;border-bottom:1px solid #f0edf5}
+.workspace .ws-invoice-detail .ws-invoice-section-heading h4{margin:0;color:#271d4e;font-size:14px;font-weight:750;letter-spacing:-.15px}
+.workspace .ws-invoice-detail .ws-invoice-section-heading p{margin:4px 0 0;color:#77718a;font-size:11px;line-height:1.5}
+/* Line items: headers follow their column's alignment. */
+.workspace .ws-invoice-detail .ws-table-invoice-lines th:nth-child(3),.workspace .ws-invoice-detail .ws-table-invoice-lines td:nth-child(3){text-align:center}
+.workspace .ws-invoice-detail .ws-table-invoice-lines th:nth-child(n+4),.workspace .ws-invoice-detail .ws-table-invoice-lines td:nth-child(n+4){text-align:right;font-variant-numeric:tabular-nums}
+.workspace .ws-invoice-detail .ws-table-invoice-lines td{vertical-align:top}
+/* Actions: primary next step, grouped WhatsApp controls, separated void. */
+.workspace .ws-invoice-detail .ws-record-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.workspace .ws-invoice-detail .ws-record-actions:empty{display:none}
+.workspace .ws-invoice-detail .ws-record-actions .ws-button{min-height:38px;padding:0 14px;font-size:11.5px}
+.workspace .ws-whatsapp-group{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 6px 6px 12px;border:1px solid #e9e3f4;border-radius:11px;background:#faf9fd}
+.workspace .ws-whatsapp-group-title{color:#6e6687;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.workspace .ws-whatsapp-group>label.ws-whatsapp-consent{display:inline-flex;align-items:center;gap:7px;min-height:38px;margin:0;padding:0 11px;border:1px solid #e5dff0;border-radius:9px;background:#fff;color:#4d4468;font-size:11px;font-weight:600;line-height:1.3;cursor:pointer}
+.workspace .ws-whatsapp-group>label.ws-whatsapp-consent input[type=checkbox]{flex:0 0 16px;width:16px;height:16px;min-height:16px;margin:0;padding:0;border:0;box-shadow:none;accent-color:#6840da;cursor:pointer}
+.workspace .ws-whatsapp-group>a.ws-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.workspace .ws-whatsapp-group>.ws-invoice-reminder-info{flex-basis:100%;margin:2px 6px 0 0}
+.workspace .ws-void-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:2px 0 0;padding:12px 0 0;border-top:1px dashed #eee6ee}
+.workspace .ws-void-copy{display:grid;gap:2px;margin-right:auto}
+.workspace .ws-void-copy strong{color:#7c2f38;font-size:12px}
+.workspace .ws-void-copy small{color:#8b8399;font-size:10.5px}
+.workspace .ws-void-row input{width:220px;min-height:38px;padding:0 11px;border:1px solid #e9dfe3;border-radius:9px;background:#fff;color:#2b224f;font:500 11.5px 'DM Sans',Arial,sans-serif}
+.workspace .ws-void-row input:focus{border-color:#c4505c;outline:none;box-shadow:0 0 0 3px #c4505c1c}
+.workspace .ws-button.danger{min-height:38px;padding:0 14px;border:1px solid #efcfd3;border-radius:9px;background:#fff;color:#a33c46;font-size:11.5px;font-weight:650}
+.workspace .ws-button.danger:hover:not(:disabled){border-color:#c4505c;background:#fff5f6;color:#8e2a35}
+/* Transfer receipt: same card language as the rest of the page. */
+.workspace .ws-invoice-detail .ws-transfer-review{display:grid;gap:14px;margin:0;background:#fff}
+.workspace .ws-invoice-detail .ws-transfer-review form{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;padding:0;border:0;background:none}
+.workspace .ws-transfer-picker{position:relative;display:flex;align-items:center;flex:1 1 320px;gap:12px;min-height:54px;padding:8px 12px 8px 8px;border:1.5px dashed #d9cff0;border-radius:11px;background:#fbfaff;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+.workspace .ws-transfer-picker:hover,.workspace .ws-transfer-picker:focus-within{border-color:#8c65dc;background:#f7f3ff}
+.workspace .ws-transfer-picker:focus-within{box-shadow:0 0 0 3px #7952dd1c}
+.workspace .ws-visually-hidden-file{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0;white-space:nowrap}
+.workspace .ws-transfer-picker-button{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border:1px solid #ded5ef;border-radius:8px;background:#fff;color:#4e2db1;font-size:11.5px;font-weight:700;white-space:nowrap}
+.workspace .ws-transfer-picker-text{display:grid;gap:2px;min-width:0}
+.workspace .ws-transfer-picker-text b{overflow:hidden;color:#342c4d;font-size:12px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.workspace .ws-transfer-picker-text small{color:#8b8399;font-size:10.5px}
+.workspace .ws-invoice-detail .ws-transfer-review form .ws-button{min-height:40px;padding:0 16px}
+.workspace .ws-invoice-detail .ws-transfer-review form .ws-button.primary{border:0;background:linear-gradient(110deg,#6738dc,#8a4be8);color:#fff}
+.workspace .ws-invoice-detail .ws-transfer-review form .ws-button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){
+.workspace .ws-invoice-detail .ws-invoice-lines-section,.workspace .ws-invoice-detail .ws-invoice-actions,.workspace .ws-invoice-detail .ws-transfer-review{padding:14px}
+.workspace .ws-invoice-detail .ws-record-actions{align-items:stretch;flex-direction:column}
+.workspace .ws-invoice-detail .ws-record-actions>*{width:100%}
+.workspace .ws-whatsapp-group{flex-direction:column;align-items:stretch;padding:10px}
+.workspace .ws-whatsapp-group>*{width:100%}
+.workspace .ws-whatsapp-group>label.ws-whatsapp-consent{white-space:normal}
+.workspace .ws-void-row{flex-direction:column;align-items:stretch}
+.workspace .ws-void-row input{width:100%}
+.workspace .ws-invoice-detail .ws-transfer-review form{flex-direction:column;align-items:stretch}
+.workspace .ws-transfer-picker{flex:0 0 auto}
+.workspace .ws-invoice-detail .ws-transfer-review form .ws-button{width:100%}
+}

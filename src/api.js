@@ -27,7 +27,9 @@ export function friendlyErrorMessage(error, status, path = "") {
   const message = String(raw || "").trim();
   const lower = message.toLowerCase();
 
-  if (!message) return status === 400 ? "Please check the information and try again." : GENERAL_ERROR;
+  if (!message && status === 400) return "Please check the information and try again.";
+  // An empty body still carries a meaningful status (e.g. a 404 from a server without this feature).
+  if (!message && ![401, 403, 404, 409, 413, 429].includes(status) && !(status >= 500)) return GENERAL_ERROR;
   if (/cannot read propert|cannot set propert|cannot access .* before initialization|object reference not set|nullreferenceexception|(?:reference|type|syntax)error\b|is not defined|not a function|stack trace| at [\w.$]+\s*\(|npgsql|sql(ex|state)|objectdisposedexception|invalidoperationexception/.test(lower)) return GENERAL_ERROR;
   if (/failed to fetch|networkerror|load failed|cors policy|can't connect|could not connect|network request failed/.test(lower)) return "We couldn’t connect to Invoice AI. Check your internet connection and try again.";
   if (/ai features are not enabled|ai .*not enabled on this server/.test(lower)) return "Automatic bill reading isn’t available right now. You can still enter the bill details yourself, or try again later.";
@@ -51,6 +53,7 @@ export function friendlyErrorMessage(error, status, path = "") {
     return "Your session has expired. Sign in again to continue.";
   }
   if (status === 403) return "You don’t have permission to do that. Ask your workspace owner for access.";
+  if (status === 404 && path.includes("/whatsapp-reminder")) return "WhatsApp reminders aren’t available on the server yet. Use Open WhatsApp draft or email the invoice instead.";
   if (status === 404) return path.includes("/public/")
     ? "We couldn’t find this invoice payment link. Ask the business to send you a new link."
     : "We couldn’t find that item. Refresh the page and check that it still exists.";
