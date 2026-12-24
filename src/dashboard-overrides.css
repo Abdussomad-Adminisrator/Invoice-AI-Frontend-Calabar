@@ -740,12 +740,6 @@
 .workspace .ws-invoice-detail .ws-record-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .workspace .ws-invoice-detail .ws-record-actions:empty{display:none}
 .workspace .ws-invoice-detail .ws-record-actions .ws-button{min-height:38px;padding:0 14px;font-size:11.5px}
-.workspace .ws-whatsapp-group{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 6px 6px 12px;border:1px solid #e9e3f4;border-radius:11px;background:#faf9fd}
-.workspace .ws-whatsapp-group-title{color:#6e6687;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-.workspace .ws-whatsapp-group>label.ws-whatsapp-consent{display:inline-flex;align-items:center;gap:7px;min-height:38px;margin:0;padding:0 11px;border:1px solid #e5dff0;border-radius:9px;background:#fff;color:#4d4468;font-size:11px;font-weight:600;line-height:1.3;cursor:pointer}
-.workspace .ws-whatsapp-group>label.ws-whatsapp-consent input[type=checkbox]{flex:0 0 16px;width:16px;height:16px;min-height:16px;margin:0;padding:0;border:0;box-shadow:none;accent-color:#6840da;cursor:pointer}
-.workspace .ws-whatsapp-group>a.ws-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.workspace .ws-whatsapp-group>.ws-invoice-reminder-info{flex-basis:100%;margin:2px 6px 0 0}
 .workspace .ws-void-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:2px 0 0;padding:12px 0 0;border-top:1px dashed #eee6ee}
 .workspace .ws-void-copy{display:grid;gap:2px;margin-right:auto}
 .workspace .ws-void-copy strong{color:#7c2f38;font-size:12px}
@@ -772,12 +766,53 @@
 .workspace .ws-invoice-detail .ws-invoice-lines-section,.workspace .ws-invoice-detail .ws-invoice-actions,.workspace .ws-invoice-detail .ws-transfer-review{padding:14px}
 .workspace .ws-invoice-detail .ws-record-actions{align-items:stretch;flex-direction:column}
 .workspace .ws-invoice-detail .ws-record-actions>*{width:100%}
-.workspace .ws-whatsapp-group{flex-direction:column;align-items:stretch;padding:10px}
-.workspace .ws-whatsapp-group>*{width:100%}
-.workspace .ws-whatsapp-group>label.ws-whatsapp-consent{white-space:normal}
 .workspace .ws-void-row{flex-direction:column;align-items:stretch}
 .workspace .ws-void-row input{width:100%}
 .workspace .ws-invoice-detail .ws-transfer-review form{flex-direction:column;align-items:stretch}
 .workspace .ws-transfer-picker{flex:0 0 auto}
 .workspace .ws-invoice-detail .ws-transfer-review form .ws-button{width:100%}
 }
+
+/* Invoice actions v2: icon notes, action tiles, consent switch, WhatsApp accent. */
+.workspace .ws-action-note{display:flex;align-items:flex-start;gap:10px;margin:0;padding:11px 13px;border:1px solid #ebe4fb;border-radius:11px;background:#f9f7ff;color:#4f4670;font-size:12px;line-height:1.55}
+.workspace .ws-action-note svg{flex:0 0 16px;width:16px;height:16px;margin-top:1px;color:#7550df}
+.workspace .ws-action-note.paid{border-color:#cfeee0;background:#f2fbf7;color:#215c45}
+.workspace .ws-action-note.paid svg{color:#1d8a5f}
+.workspace .ws-action-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.workspace .ws-action-tile{display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid #e9e3f4;border-radius:13px;background:linear-gradient(180deg,#fff,#fcfbff)}
+.workspace .ws-action-tile-head{display:flex;align-items:flex-start;gap:12px}
+.workspace .ws-action-tile-head>div{display:grid;gap:3px}
+.workspace .ws-action-tile-head strong{color:#251b4d;font-size:13px;font-weight:750}
+.workspace .ws-action-tile-head small{color:#7a7390;font-size:11.5px;line-height:1.5}
+.workspace .ws-action-icon{display:grid;flex:0 0 36px;place-items:center;width:36px;height:36px;border-radius:10px;background:#f1ebff;color:#6a3fe0}
+.workspace .ws-action-icon svg{width:18px;height:18px}
+.workspace .ws-action-tile .ws-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none}
+.workspace .ws-action-tile .ws-button svg{width:15px;height:15px}
+.workspace .ws-action-tile.email>.ws-button{align-self:flex-start;margin-top:auto}
+.workspace .ws-action-tile-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.workspace .ws-action-tile.whatsapp{border-color:#d7efe2;background:linear-gradient(180deg,#fff,#f6fcf9)}
+.workspace .ws-action-tile.whatsapp .ws-action-icon{background:#e3f6ec;color:#16804f}
+.workspace .ws-action-tile.whatsapp.muted{opacity:.85;background:#fbfcfb}
+.workspace .ws-button.whatsapp{border:0;background:#178a55;color:#fff;box-shadow:0 5px 13px #178a5530}
+.workspace .ws-button.whatsapp:hover:not(:disabled){background:#12744a;transform:translateY(-1px)}
+.workspace .ws-button.whatsapp:disabled{background:#cfe3d8;color:#55745f;box-shadow:none;cursor:not-allowed}
+.workspace .ws-action-tile-notice{margin:0;padding:9px 11px;border-radius:9px;background:#f1f8f4;color:#29503b;font-size:11.5px;line-height:1.5}
+/* Consent switch */
+.workspace .ws-switch{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e1eee6;border-radius:10px;background:#fff;color:#33463b;font-size:12px;font-weight:600;cursor:pointer}
+.workspace .ws-switch input{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0;opacity:0}
+.workspace .ws-switch-track{position:relative;flex:0 0 36px;width:36px;height:20px;border-radius:999px;background:#d6dbe0;transition:background-color .18s ease}
+.workspace .ws-switch-track>span{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .18s ease}
+.workspace .ws-switch input:checked+.ws-switch-track{background:#178a55}
+.workspace .ws-switch input:checked+.ws-switch-track>span{transform:translateX(16px)}
+.workspace .ws-switch input:focus-visible+.ws-switch-track{outline:2px solid #178a55;outline-offset:2px}
+.workspace .ws-switch-label{line-height:1.35}
+/* Void row with icon */
+.workspace .ws-void-icon{display:grid;flex:0 0 34px;place-items:center;width:34px;height:34px;border-radius:10px;background:#fdf0f1;color:#b2434e}
+.workspace .ws-void-icon svg{width:17px;height:17px}
+@media(max-width:700px){
+.workspace .ws-action-tiles{grid-template-columns:1fr}
+.workspace .ws-action-tile .ws-button,.workspace .ws-action-tile-buttons>*{width:100%}
+.workspace .ws-action-tile.email>.ws-button{align-self:stretch}
+.workspace .ws-void-icon{display:none}
+}
+@media(prefers-reduced-motion:reduce){.workspace .ws-switch-track,.workspace .ws-switch-track>span{transition:none}}
