@@ -542,7 +542,7 @@ function InvoiceActions({ invoice, onUpdate, onError, onEdit }) {
  const [busy,setBusy]=useState(false),[reason,setReason]=useState(""),[dueDate,setDueDate]=useState(invoice.dueDate||""),[whatsappOptIn,setWhatsappOptIn]=useState(false),[whatsappNotice,setWhatsappNotice]=useState("");
  const [customer,setCustomer]=useState(null);
  useEffect(()=>{let active=true;if(invoice.customerId&&Number(invoice.balance)>0){api(`/api/customers/${invoice.customerId}`).then(value=>{if(active)setCustomer(value)}).catch(()=>{if(active)setCustomer(null)})}return()=>{active=false}},[invoice.customerId,invoice.balance]);
- async function run(suffix,body){setBusy(true);onError("");try{onUpdate(await api(`/api/invoices/${invoice.id}/${suffix}`,{method:"POST",body}))}catch(e){onError(e.message)}finally{setBusy(false)}}
+ async function run(suffix,body){setBusy(true);onError("");try{const result=await api(`/api/invoices/${invoice.id}/${suffix}`,{method:"POST",body});/* Sending returns a delivery receipt, not the invoice. */onUpdate(suffix==="send"?await api(`/api/invoices/${invoice.id}`):result)}catch(e){onError(e.message)}finally{setBusy(false)}}
  async function sendWhatsAppReminder(){if(!whatsappOptIn){setWhatsappNotice("Confirm that the customer agreed to WhatsApp reminders first.");return}setBusy(true);onError("");setWhatsappNotice("");try{const result=await api(`/api/invoices/${invoice.id}/whatsapp-reminder`,{method:"POST",body:{customerOptedIn:true}});setWhatsappNotice(result.message)}catch(e){onError(e.message)}finally{setBusy(false)}}
  const issued = ["Issued","PartiallyPaid"].includes(invoice.status);
  const notSent = issued && Number(invoice.sentCount || 0) === 0;
