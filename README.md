@@ -2,6 +2,27 @@
 
 Invoice AI is an invoicing and bookkeeping workspace for freelancers and small businesses. This repository contains the React/Vite web app and a backend source snapshot in [`backend-source/`](backend-source/). The API is built with ASP.NET Core, EF Core, and PostgreSQL. The separate [Calabar backend repository](https://github.com/Abdussomad-Adminisrator/InvoiceAIBackend-Calabar) contains the API source. Both Calabar repositories use the Apache 2.0 license.
 
+## AI in Finance: guide for judges
+
+**Problem:** small business owners often can't quickly see who owes them money, what bills are due, or whether they are covering their costs. Invoice AI keeps those records and answers questions about them in plain words, to support everyday financial decisions.
+
+**Try the app:** https://invoice-ai-frontend-calabar.vercel.app. Create a free account and add made-up records; please don't enter real financial data. The backend may take about a minute to wake up on the first request.
+
+**Reproduce the test:** with Node 22 or newer, no install or key needed:
+
+```
+git clone https://github.com/Abdussomad-Adminisrator/Invoice-AI-Frontend-Calabar.git
+cd Invoice-AI-Frontend-Calabar
+node --test evaluation/scoring.test.mjs
+node evaluation/run-routing.mjs
+```
+
+On 40 new made-up questions, the app now correctly decides whether it needs the user's records 34 times, against 24 before this work and 19 for a simple keyword search. The dataset, method and limits are in [`evaluation/README.md`](evaluation/README.md). Gemini's own answers have not been scored yet.
+
+**New for this hackathon (27 December 2026):** the accuracy test and the rebuilt question-checking step. Everything else existed before.
+
+**Limits and risks:** AI can misread a question or give a wrong answer. Check important figures against your invoices, bills and bank records. The forecast shows recorded amounts due, not guaranteed cash. This is an educational project, not financial advice.
+
 ## TCC Hackathon 2026
 
 **Participant:** Ajibike Abdussomad.
