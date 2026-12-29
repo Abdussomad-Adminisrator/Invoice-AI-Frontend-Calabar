@@ -4,7 +4,9 @@
 //   node evaluation/run-gemini.mjs            held-back test questions
 //   node evaluation/run-gemini.mjs --dev      practice questions
 //   node evaluation/run-gemini.mjs --limit=5  quick check
-import { mkdirSync, writeFileSync } from "node:fs";
+//   node evaluation/run-gemini.mjs --resume   continue the last run: keeps every answer, right or wrong,
+//                                             and asks only questions that failed or were not reached
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { questions, TODAY } from "./questions.mjs";
 import { keywordTool } from "./baseline.mjs";
 import { loadTools, systemInstruction } from "./app.mjs";
@@ -63,8 +65,17 @@ async function ask(question) {
   }
 }
 
+mkdirSync(new URL("./results/", import.meta.url), { recursive: true });
+const file = new URL(`./results/gemini-${split}.json`, import.meta.url);
+const last = process.argv.includes("--resume") && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+if (last && (last.model !== model || last.today !== TODAY)) { console.error("The last run used a different model or date. Run again without --resume."); process.exit(1); }
+const kept = new Map((last?.results || []).filter(result => !result.error).map(result => [result.id, result]));
+if (last) console.log(`Keeping ${kept.size} earlier answers.`);
+const save = list => writeFileSync(file, JSON.stringify({ model, split, ranAt: new Date().toISOString(), today: TODAY, results: list }, null, 2));
+
 const results = [];
 for (const item of items) {
+  if (kept.has(item.id)) { results.push(kept.get(item.id)); continue; }
   const reply = await ask(item.q);
   const names = reply.calls?.map(call => call.name) || [];
   results.push({
@@ -75,6 +86,9 @@ for (const item of items) {
   });
   console.log(`${item.id} ${reply.error ? "ERROR " + reply.error : results.at(-1).correct ? "ok" : "WRONG -> " + (names.join(", ") || "no report")}`);
   if (results.length === 1 && /^(400|401|403|404)/.test(reply.error || "")) { console.error("Stopped: check the key and model name."); process.exit(1); }
+  // Saved after every question. Earlier answers not reached yet stay in the file.
+  const done = new Set(results.map(result => result.id));
+  save([...results, ...[...kept.values()].filter(result => !done.has(result.id))]);
   await wait(4500);
 }
 
@@ -89,7 +103,4 @@ for (const [group, list] of [["All questions", scored], ["Needs a report", score
 }
 line("Correct dates: Gemini", scored.filter(result => result.datesCorrect !== null), "datesCorrect");
 
-mkdirSync(new URL("./results/", import.meta.url), { recursive: true });
-const file = new URL(`./results/gemini-${split}.json`, import.meta.url);
-writeFileSync(file, JSON.stringify({ model, split, ranAt: new Date().toISOString(), today: TODAY, results }, null, 2));
 console.log("Saved evaluation/results/" + file.pathname.split("/").pop());

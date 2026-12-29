@@ -5,7 +5,7 @@ import { routerBeforeFix } from "./router-before-fix.mjs";
 import { appRouter } from "./app.mjs";
 import { routerScore, show, toolCorrect } from "./scoring.mjs";
 
-const wanted = process.argv.includes("--dev") ? ["dev"] : ["dev", "test", "fresh"];
+const wanted = process.argv.includes("--dev") ? ["dev"] : ["dev", "test", "fresh", "final"];
 for (const split of wanted) {
   const items = questions.filter(item => item.split === split);
   console.log(`\n=== ${split.toUpperCase()}: ${items.length} questions (${items.filter(i => i.records).length} need records) ===`);

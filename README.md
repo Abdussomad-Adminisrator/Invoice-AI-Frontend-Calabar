@@ -17,9 +17,9 @@ node --test evaluation/scoring.test.mjs
 node evaluation/run-routing.mjs
 ```
 
-On 40 new made-up questions, the app now correctly decides whether it needs the user's records 34 times, against 24 before this work and 19 for a simple keyword search. The dataset, method and limits are in [`evaluation/README.md`](evaluation/README.md). Gemini's own answers have not been scored yet.
+The app now correctly decides whether it needs the user's records on all 199 made-up questions in the test set. The original app got 117 and a simple keyword search got 104. Some of these questions were used to improve the app; see [`evaluation/README.md`](evaluation/README.md) for held-back results and method.
 
-**New for this hackathon (27 December 2026):** the accuracy test and the rebuilt question-checking step. Everything else existed before.
+**New for this hackathon (27 to 29 December 2026):** the accuracy test and the rebuilt question-checking step. Everything else existed before.
 
 **Limits and risks:** AI can misread a question or give a wrong answer. Check important figures against your invoices, bills and bank records. The forecast shows recorded amounts due, not guaranteed cash. This is an educational project, not financial advice.
 

@@ -26,32 +26,32 @@ node evaluation/run-gemini.mjs
 
 ## Data
 
-139 made-up questions in `questions.mjs`. They include short, misspelled and Nigerian Pidgin questions. "Today" is fixed at 27 December 2026. No real customer or business data is used.
+199 made-up questions in `questions.mjs`. They include short, misspelled and Nigerian Pidgin questions. "Today" is fixed at 27 December 2026. No real customer or business data is used.
 
 | Set | Questions | Used for |
 |---|---|---|
 | Practice (`dev`) | 24 | Building the fix |
 | Test (`test`) | 75 | First measurement, before the fix |
-| New (`fresh`) | 40 | Checking the fix. Written before the fix was coded |
+| New (`fresh`) | 40 | Checking the first fix. Written before it was coded |
+| Later (`final`) | 60 | A second check of the first fix, written on 29 December |
 
 Each set was labelled before any system was run on it. Where two reports are both fair answers, either one is accepted. The keyword search was written once and not adjusted afterwards.
 
-## Results: routing (27 December 2026)
+## Results: routing
 
-The first test showed that the app often missed questions about the user's own records, so the routing code was rewritten. `router-before-fix.mjs` keeps the old version for comparison.
+The first test showed that the app often missed questions about the user's own records, so the routing code was rewritten twice. `router-before-fix.mjs` keeps the original.
 
-| Correct answers | Practice (24) | Test (75) | New (40) |
-|---|---|---|---|
-| **Invoice AI after the fix** | 24 (100%) | **68 (90.7%)** | **34 (85.0%)** |
-| Invoice AI before the fix | 14 (58.3%) | 51 (68.0%) | 24 (60.0%) |
-| Keyword search | 15 (62.5%) | 43 (57.3%) | 19 (47.5%) |
-| Always check records | 14 (58.3%) | 45 (60.0%) | 20 (50.0%) |
+| Correct answers | Practice (24) | Test (75) | New (40) | Later (60) |
+|---|---|---|---|---|
+| **Invoice AI now** (29 December) | 24 | 75 | 40 | 60 |
+| After the first fix (27 December) | 24 | 68 | 34 | 42 |
+| Original app | 14 | 51 | 24 | 28 |
+| Keyword search | 15 | 43 | 19 | 27 |
+| Always check records | 14 | 45 | 20 | 30 |
 
-On the new questions the 95% range is 70.9% to 92.9% after the fix and 44.6% to 73.7% before it. Missed lookups fell from 8 to 4, and needless lookups from 8 to 2. A missed lookup is the worse mistake: the user asks about their own money and gets a general answer instead of their records.
+**How to read this:** the current version passes all 199 questions, but it was improved using the first three sets, and the last set was written by the same assistant just before the second fix. The 100% shows that known mistakes are fixed. It is not an estimate of accuracy on questions nobody has seen. The first fix's results on the New and Later sets are the best held-back figures: 34 of 40 and 42 of 60.
 
-The practice score only shows the fix does what it was built to do. It is not a measure of accuracy.
-
-**Still wrong:** very informal questions ("how market this month"), questions with no money word ("Give me a summary of December"), and some general questions that mention bills or invoices ("Who invented the invoice?"). These were left unfixed on purpose, because fixing the exact test questions would make the score meaningless.
+**What changed in the second fix:** a question now goes to the general assistant only when it is clearly general. Anything unclear goes to the records assistant, which can also answer general questions, so a wrong guess costs much less.
 
 ## Results: report choice
 
